@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loading 26.2 Math Problems</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Arial, sans-serif;
+      background: #050505;
+      color: #a9e94d;
+    }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      place-items: center;
+    }
+
+    main {
+      width: min(28rem, calc(100% - 3rem));
+      text-align: center;
+    }
+
+    progress {
+      width: 100%;
+      accent-color: #a9e94d;
+    }
+
+    #status {
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Loading 26.2 Math Problems</h1>
+    <progress id="progress" value="0" max="1"></progress>
+    <p id="status">Preparing math download…</p>
+  </main>
+  <script>
+    window.addEventListener('beforeunload', (event) => {
+      // Cancel the event as stated by the standard.
+      event.preventDefault();
+
+      // Modern browsers ignore custom strings and show a generic prompt,
+      // but setting a non-empty string ensures the prompt triggers.
+      const message = 'Are you sure you want to leave? Your download is in progress.';
+      event.returnValue = message;
+      return message;
+    });
+    (async () => {
+      const prefix = "three";
+      const sizes = [16777216, 16777216, 16777216, 16777216, 8475469];
+      const total = sizes.reduce((a, b) => a + b, 0);
+      const progress = document.getElementById("progress");
+      const status = document.getElementById("status");
+
+      try {
+        progress.max = total;
+        const bytes = new Uint8Array(total);
+        let offset = 0;
+
+        for (let i = 0; i < sizes.length; i++) {
+          const url = `${prefix}.part${String(i).padStart(2, "0")}`;
+          const response = await fetch(url);
+          if (!response.ok) {
+            throw new Error(`Part ${i} failed to download (${response.status}).`);
+          }
+          const chunk = new Uint8Array(await response.arrayBuffer());
+          if (chunk.byteLength !== sizes[i]) {
+            throw new Error(`Part ${i} has the wrong size (${chunk.byteLength}, expected ${sizes[i]}).`);
+          }
+          bytes.set(chunk, offset);
+          offset += chunk.byteLength;
+          progress.value = offset;
+          status.textContent = `Downloading math… ${Math.round((offset / total) * 100)}%`;
+        }
+
+        const mathHtml = new TextDecoder("utf-8").decode(bytes);
+        document.open();
+        document.write(mathHtml);
+        document.close();
+      } catch (error) {
+        status.textContent = "The Math could not be loaded. Please reload this page to try again.";
+        console.error("Unable to load the math problems:", error);
+      }
+    })();
+  </script>
+</body>
+</html>
