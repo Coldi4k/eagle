@@ -1,0 +1,254 @@
+@font-face {
+  font-family: 'Minecraft';
+  font-style: normal;
+  font-weight: 400;
+  src: local('Minecraft'), url('MinecraftTen.woff') format('woff');
+}
+
+
+*,
+*::before,
+*::after {
+box-sizing: border-box;
+}
+
+:root {
+--bg-color: #232221;
+--primary-green: #4f7930;
+--light-green: #80b950;
+--medium-dark-green: #4f7930;
+--dark-green: #395924;
+--border-color: #000000;
+--text-color: #ffffff;
+--shadow-green: #395924;
+--primary-hover: #769748;
+--light-hover: #91b55c;
+--dark-hover: #43582a;
+--border-hover: #ada8a3;
+--shadow-hover: #43582a;
+--active: #ffffff;
+
+
+--bg: #1e1f24;
+--panel: #2b2929;
+--panel-hover: #474645;
+--border: #5b7738;
+--text: #f2f3f5;
+--muted: #9a9ea8;
+--accent: #5a7637;
+
+/* Shared size: the dropdown and the play button both use these */
+--control-width: 320px;
+--control-height: 60px;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+body {
+background-color: var(--bg-color);
+display: grid;
+place-items: center;
+}
+
+/* Row that holds the dropdown (left) and play button (right) */
+.controls {
+display: flex;
+align-items: center;
+gap: 1.5rem;
+}
+
+.minecraft-button {
+font-family: 'Minecraft', sans-serif;
+/* sized so the button's full outline is exactly --control-height tall
+   (outline height = 1.875em) */
+font-size: calc(var(--control-height) / 1.875);
+line-height: 1.2;
+text-decoration: none;
+text-align: center;
+text-shadow: var(--shadow-green) 0 .1em 0; 
+color: var(--text-color); 
+background-color: var(--primary-green);
+position: relative;
+  cursor: pointer;
+
+flex: none;
+/* the ::before layer sticks out .175em on each side, so subtract that */
+width: calc(var(--control-width) / 1.5 - .35em);
+padding-bottom: .3em;
+}
+
+.minecraft-button::before {
+content: '';
+position: absolute;
+top: 0;
+left: -.175em;
+right: -.175em;
+height: 100%;
+background-color: var(--dark-green);
+z-index: -1;
+border: .07em solid var(--border-color)
+
+}
+
+.minecraft-button::after {
+content: '';
+border: 1px solid red;
+position: absolute;
+top: -0.1875em;
+bottom: -0.1875em;
+left: -0.065em;
+right: -0.065em;
+background-image: linear-gradient(
+  var(--light-green) 50%,
+  var(--dark-green)
+);
+z-index: -2;
+border: .07em solid var(--border-color);
+}
+
+.minecraft-button:hover {
+background-color: var(--primary-hover);
+text-shadow: var(--shadow-hover) 0 .1em 0; 
+}
+
+.minecraft-button:hover::after {
+background-image: linear-gradient(
+  var(--light-hover) 50%,
+  var(--dark-hover)
+);
+border: .07em solid var(--border-hover);
+}
+
+.minecraft-button:hover::before {
+background-color: var(--dark-hover);
+border: .07em solid var(--border-hover);
+}
+
+.minecraft-button:active {
+background-color: var(--primary-hover);
+text-shadow: var(--shadow-hover) 0 .1em 0; 
+}
+
+.minecraft-button:active::after {
+background-image: linear-gradient(
+  var(--light-hover) 50%,
+  var(--dark-hover)
+);
+border: .07em solid var(--active);
+}
+
+.minecraft-button:active::before {
+background-color: var(--dark-hover);
+border: .07em solid var(--active);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ---------- Dropdown ---------- */
+.dropdown {
+position: relative;
+width: var(--control-width);
+font-family: Arial, Noto, sans-serif
+}
+
+.dropdown-toggle {
+width: 100%;
+height: var(--control-height);
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 10px 14px;
+background: var(--panel);
+color: inherit;
+border: 2px solid var(--border);
+font: inherit;
+text-align: left;
+cursor: pointer;
+transition: border-color 0.15s;
+}
+.dropdown-toggle:hover,
+.dropdown.open .dropdown-toggle { border-color: var(--accent); }
+.dropdown-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.option-img {
+width: 36px;
+height: 36px;
+flex: none;
+object-fit: contain;
+}
+
+.option-info { flex: 1; min-width: 0; }
+.option-label { font-weight: 600; font-size: 15px; color: var(--text);}
+.option-desc {
+margin-top: 2px;
+font-size: 12.5px;
+color: var(--muted);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+/* Arrow: ^ when open. Closing spins 180deg to the right (clockwise),
+ opening spins back 180deg to the left (counterclockwise). */
+.arrow {
+flex: none;
+width: 18px;
+height: 18px;
+transform: rotate(180deg);              /* closed */
+transition: transform 0.3s ease;
+}
+.dropdown.open .arrow { transform: rotate(0deg); } /* open = ^ */
+
+/* Menu */
+.dropdown-menu {
+position: absolute;
+top: calc(100% + 6px);
+left: 0;
+right: 0;
+z-index: 10;
+margin: 0;
+padding: 6px;
+list-style: none;
+max-height: 280px;
+overflow-y: auto;
+background: var(--panel);
+border: 2px solid var(--border);
+
+opacity: 0;
+visibility: hidden;
+transform: translateY(-8px);
+transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+.dropdown.open .dropdown-menu {
+opacity: 1;
+visibility: visible;
+transform: translateY(0);
+}
+
+.dropdown-item {
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 8px;
+cursor: pointer;
+}
+.dropdown-item:hover,
+.dropdown-item.active { background: var(--panel-hover); }
+.dropdown-item.selected { border: 3px solid var(--text); }
+.dropdown-item .option-desc { white-space: normal; }
